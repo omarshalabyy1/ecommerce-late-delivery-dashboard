@@ -435,6 +435,16 @@
             "sourceColumn": "[Date With Sales]",
             "summarizeBy": "none",
             "isHidden": true
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Month Start",
+            "dataType": "dateTime",
+            "isNameInferred": true,
+            "isDataTypeInferred": true,
+            "sourceColumn": "[Month Start]",
+            "summarizeBy": "none",
+            "formatString": "mmm yyyy"
           }
         ],
         "partitions": [
@@ -455,6 +465,7 @@
                 "        \"Month\", FORMAT ( [Date], \"mmm\" ),",
                 "        \"Year Month\", FORMAT ( [Date], \"mmm yyyy\" ),",
                 "        \"Year Month Number\", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),",
+                "        \"Month Start\", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),",
                 "        \"Date With Sales\", [Date] <= LastSaleDate",
                 "    )"
               ]
@@ -626,6 +637,165 @@
             "expression": "VAR SellerPercent =\n    MAX ( report_settings[top_sellers_percent] )\nVAR SellerRevenue =\n    ADDCOLUMNS (\n        SUMMARIZE ( fact_sales, dim_seller[seller_id] ),\n        \"@Revenue\", [Revenue]\n    )\nVAR SellersInTop =\n    ROUNDUP ( COUNTROWS ( SellerRevenue ) * SellerPercent / 100, 0 )\nVAR TopSellers =\n    TOPN ( SellersInTop, SellerRevenue, [@Revenue], DESC )\nRETURN\n    DIVIDE ( SUMX ( TopSellers, [@Revenue] ), SUMX ( SellerRevenue, [@Revenue] ) )",
             "formatString": "0.0%",
             "displayFolder": "Sellers"
+          },
+          {
+            "name": "Revenue Trend SVG",
+            "description": "Revenue by month as a small line.",
+            "expression": [
+              "VAR _months = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), \"@v\", [Revenue] ), NOT ISBLANK ( [@v] ) )",
+              "VAR _n = COUNTROWS ( _months )",
+              "VAR _high = MAXX ( _months, [@v] )",
+              "VAR _low = 0",
+              "VAR _points = CONCATENATEX ( _months, VAR _i = RANKX ( _months, dim_date[Year Month Number],, ASC, DENSE ) RETURN ROUND ( 5 + 228 * DIVIDE ( _i - 1, _n - 1 ), 0 ) & \",\" & ROUND ( 23 - 18 * DIVIDE ( [@v] - _low, _high - _low ), 0 ), \" \", dim_date[Year Month Number], ASC )",
+              "VAR _end = 23 - 18 * DIVIDE ( MAXX ( TOPN ( 1, _months, dim_date[Year Month Number], DESC ), [@v] ) - _low, _high - _low )",
+              "RETURN",
+              "    IF (",
+              "        _n > 1,",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='28' viewBox='0 0 240 28'><polygon points='5,26 \" & _points & \" 233,26' fill='%232563EB' fill-opacity='0.14'/><polyline points='\" & _points & \"' fill='none' stroke='%232563EB' stroke-width='2'/><circle cx='233' cy='\" & ROUND ( _end, 0 ) & \"' r='3.5' fill='%232563EB'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Orders Trend SVG",
+            "description": "Orders by month as a small line.",
+            "expression": [
+              "VAR _months = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), \"@v\", [Orders] ), NOT ISBLANK ( [@v] ) )",
+              "VAR _n = COUNTROWS ( _months )",
+              "VAR _high = MAXX ( _months, [@v] )",
+              "VAR _low = 0",
+              "VAR _points = CONCATENATEX ( _months, VAR _i = RANKX ( _months, dim_date[Year Month Number],, ASC, DENSE ) RETURN ROUND ( 5 + 228 * DIVIDE ( _i - 1, _n - 1 ), 0 ) & \",\" & ROUND ( 23 - 18 * DIVIDE ( [@v] - _low, _high - _low ), 0 ), \" \", dim_date[Year Month Number], ASC )",
+              "VAR _end = 23 - 18 * DIVIDE ( MAXX ( TOPN ( 1, _months, dim_date[Year Month Number], DESC ), [@v] ) - _low, _high - _low )",
+              "RETURN",
+              "    IF (",
+              "        _n > 1,",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='28' viewBox='0 0 240 28'><polygon points='5,26 \" & _points & \" 233,26' fill='%232563EB' fill-opacity='0.14'/><polyline points='\" & _points & \"' fill='none' stroke='%232563EB' stroke-width='2'/><circle cx='233' cy='\" & ROUND ( _end, 0 ) & \"' r='3.5' fill='%232563EB'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Customers Trend SVG",
+            "description": "Customers by month as a small line.",
+            "expression": [
+              "VAR _months = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), \"@v\", [Customers] ), NOT ISBLANK ( [@v] ) )",
+              "VAR _n = COUNTROWS ( _months )",
+              "VAR _high = MAXX ( _months, [@v] )",
+              "VAR _low = 0",
+              "VAR _points = CONCATENATEX ( _months, VAR _i = RANKX ( _months, dim_date[Year Month Number],, ASC, DENSE ) RETURN ROUND ( 5 + 228 * DIVIDE ( _i - 1, _n - 1 ), 0 ) & \",\" & ROUND ( 23 - 18 * DIVIDE ( [@v] - _low, _high - _low ), 0 ), \" \", dim_date[Year Month Number], ASC )",
+              "VAR _end = 23 - 18 * DIVIDE ( MAXX ( TOPN ( 1, _months, dim_date[Year Month Number], DESC ), [@v] ) - _low, _high - _low )",
+              "RETURN",
+              "    IF (",
+              "        _n > 1,",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='28' viewBox='0 0 240 28'><polygon points='5,26 \" & _points & \" 233,26' fill='%232563EB' fill-opacity='0.14'/><polyline points='\" & _points & \"' fill='none' stroke='%232563EB' stroke-width='2'/><circle cx='233' cy='\" & ROUND ( _end, 0 ) & \"' r='3.5' fill='%232563EB'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Late Trend SVG",
+            "description": "Late deliveries % by month as a small line.",
+            "expression": [
+              "VAR _months = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), \"@v\", [Late Deliveries %] ), NOT ISBLANK ( [@v] ) )",
+              "VAR _n = COUNTROWS ( _months )",
+              "VAR _high = MAXX ( _months, [@v] )",
+              "VAR _low = 0",
+              "VAR _points = CONCATENATEX ( _months, VAR _i = RANKX ( _months, dim_date[Year Month Number],, ASC, DENSE ) RETURN ROUND ( 5 + 228 * DIVIDE ( _i - 1, _n - 1 ), 0 ) & \",\" & ROUND ( 23 - 18 * DIVIDE ( [@v] - _low, _high - _low ), 0 ), \" \", dim_date[Year Month Number], ASC )",
+              "VAR _end = 23 - 18 * DIVIDE ( MAXX ( TOPN ( 1, _months, dim_date[Year Month Number], DESC ), [@v] ) - _low, _high - _low )",
+              "RETURN",
+              "    IF (",
+              "        _n > 1,",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='28' viewBox='0 0 240 28'><polygon points='5,26 \" & _points & \" 233,26' fill='%23C2410C' fill-opacity='0.14'/><polyline points='\" & _points & \"' fill='none' stroke='%23C2410C' stroke-width='2'/><circle cx='233' cy='\" & ROUND ( _end, 0 ) & \"' r='3.5' fill='%23C2410C'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Review Trend SVG",
+            "description": "Average review by month as a small line.",
+            "expression": [
+              "VAR _months = FILTER ( ADDCOLUMNS ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), \"@v\", [Average Review] ), NOT ISBLANK ( [@v] ) )",
+              "VAR _n = COUNTROWS ( _months )",
+              "VAR _high = MAXX ( _months, [@v] )",
+              "VAR _low = MINX ( _months, [@v] )",
+              "VAR _points = CONCATENATEX ( _months, VAR _i = RANKX ( _months, dim_date[Year Month Number],, ASC, DENSE ) RETURN ROUND ( 5 + 228 * DIVIDE ( _i - 1, _n - 1 ), 0 ) & \",\" & ROUND ( 23 - 18 * DIVIDE ( [@v] - _low, _high - _low ), 0 ), \" \", dim_date[Year Month Number], ASC )",
+              "VAR _end = 23 - 18 * DIVIDE ( MAXX ( TOPN ( 1, _months, dim_date[Year Month Number], DESC ), [@v] ) - _low, _high - _low )",
+              "RETURN",
+              "    IF (",
+              "        _n > 1,",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='28' viewBox='0 0 240 28'><polygon points='5,26 \" & _points & \" 233,26' fill='%232563EB' fill-opacity='0.14'/><polyline points='\" & _points & \"' fill='none' stroke='%232563EB' stroke-width='2'/><circle cx='233' cy='\" & ROUND ( _end, 0 ) & \"' r='3.5' fill='%232563EB'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Against LY SVG",
+            "description": "Change against last year as a bar on a centre line, on one scale for all months.",
+            "expression": [
+              "VAR _v = [Revenue vs LY %]",
+              "VAR _top = MAXX ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), ABS ( [Revenue vs LY %] ) )",
+              "VAR _zero = IF ( MINX ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), [Revenue vs LY %] ) < 0, 120, 0 )",
+              "VAR _w = ROUND ( ( 235 - _zero ) * DIVIDE ( ABS ( _v ), _top ), 0 )",
+              "RETURN",
+              "    IF (",
+              "        NOT ISBLANK ( _v ),",
+              "        \"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='14' viewBox='0 0 240 14'><rect x='\" & IF ( _v < 0, _zero - _w, _zero ) & \"' y='2' width='\" & _w & \"' height='10' rx='2' fill='%23\" & IF ( _v < 0, \"C2410C\", \"2563EB\" ) & \"'/><rect x='\" & _zero & \"' y='0' width='2' height='14' fill='%230E1630'/></svg>\"",
+              "    )"
+            ],
+            "displayFolder": "SVG",
+            "dataCategory": "ImageUrl"
+          },
+          {
+            "name": "Average Monthly Revenue",
+            "description": "Average revenue of the months shown: the dashed line on the monthly charts.",
+            "expression": [
+              "AVERAGEX ( ALLSELECTED ( dim_date[Year Month], dim_date[Year Month Number] ), [Revenue] )"
+            ],
+            "displayFolder": "Analytics",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average Category Revenue",
+            "description": "Average revenue of all categories: the dashed line on the category chart.",
+            "expression": [
+              "CALCULATE ( AVERAGEX ( VALUES ( dim_product[category] ), [Revenue] ), REMOVEFILTERS ( dim_product[category] ) )"
+            ],
+            "displayFolder": "Analytics",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average State Revenue",
+            "description": "Average revenue of all customer states: the dashed line on the state chart.",
+            "expression": [
+              "CALCULATE ( AVERAGEX ( VALUES ( dim_customer[customer_state] ), [Revenue] ), REMOVEFILTERS ( dim_customer[customer_state] ) )"
+            ],
+            "displayFolder": "Analytics",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Late Deliveries % All States",
+            "description": "Late deliveries of all states, whatever states the chart shows.",
+            "expression": [
+              "CALCULATE ( [Late Deliveries %], REMOVEFILTERS ( dim_customer[customer_state] ) )"
+            ],
+            "displayFolder": "Analytics",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Region Colour",
+            "description": "Treemap colour: the biggest region is the darkest. Every colour is dark enough for white labels.",
+            "expression": [
+              "VAR _rank = RANKX ( ALLSELECTED ( dim_customer[customer_region] ), [Revenue],, DESC, DENSE )",
+              "RETURN",
+              "    SWITCH ( _rank, 1, \"#0E1630\", 2, \"#1E3A8A\", 3, \"#1D4ED8\", 4, \"#2563EB\", \"#4A5675\" )"
+            ],
+            "displayFolder": "Analytics",
+            "formatString": "@"
           }
         ]
       }

@@ -29,6 +29,8 @@ written `output/`:
 3. Compare the cards with `06-checks.md`. Every check was verified against the model running in Power BI Desktop
    on 2026-10-05, C1 to C43, and the five pages are in `screenshots/`.
 
+`build_pbip.py` writes the whole report again: the SVG bars and Analytics pane lines added to the `.pbip` afterwards are lost.
+
 ## Or build it by hand, to learn it
 
 `08-build-checklist.md` is the click-by-click order from opening Power BI Desktop to the last screenshot; it points

@@ -88,6 +88,21 @@
               },
               "queryRef": "_Measures.Revenue vs LY %",
               "nativeQueryRef": "Revenue vs LY %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Against LY SVG"
+                }
+              },
+              "queryRef": "_Measures.Against LY SVG",
+              "nativeQueryRef": "Against LY SVG",
+              "displayName": "Against last year"
             }
           ]
         }
@@ -159,6 +174,26 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "240D"
                 }
               }
             }

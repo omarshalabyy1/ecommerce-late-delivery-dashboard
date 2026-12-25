@@ -104,6 +104,21 @@
               "queryRef": "_Measures.Late Deliveries %",
               "nativeQueryRef": "Late Deliveries %",
               "displayName": "Late"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Revenue Trend SVG"
+                }
+              },
+              "queryRef": "_Measures.Revenue Trend SVG",
+              "nativeQueryRef": "Revenue Trend SVG",
+              "displayName": "Revenue by month"
             }
           ]
         }
@@ -317,6 +332,26 @@
           },
           "selector": {
             "metadata": "_Measures.Revenue"
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "22D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "200D"
+                }
+              }
+            }
           }
         }
       ]
