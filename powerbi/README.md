@@ -27,7 +27,8 @@ written `output/`:
    then **Close & Apply** and **Refresh now** on the yellow bar. (`python powerbi/build_pbip.py` writes that path into
    the report for you; run it only after a change to the config or to files 01 to 05.)
 3. Compare the cards with `06-checks.md`. Every check was verified against the model running in Power BI Desktop
-   on 2026-10-05, C1 to C43, and the five pages are in `screenshots/`.
+   on 2026-10-05, C1 to C43. The five pages in `screenshots/` are from 2026-12-25, after the SVG bars and Analytics
+   lines were added: the report was refreshed again on the same files and its cards still match.
 
 `build_pbip.py` writes the whole report again: the SVG bars and Analytics pane lines added to the `.pbip` afterwards are lost.
 
